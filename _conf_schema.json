@@ -2,7 +2,11 @@
   "interpretation_depth": {
     "description": "解释深度",
     "type": "string",
-    "options": ["简洁", "详细", "深度"],
+    "options": [
+      "简洁",
+      "详细",
+      "深度"
+    ],
     "default": "详细"
   },
   "include_history": {
@@ -10,5 +14,123 @@
     "type": "bool",
     "default": true,
     "hint": "是否在解读中包含符文的历史背景"
+  },
+  "buttons": {
+    "description": "消息按钮",
+    "hint": "可自由增删改按钮。相同行号的按钮排在同一行，最多 5 行、每行 5 个。动作类型见各字段说明。",
+    "type": "template_list",
+    "default": [
+      {
+        "__template_key": "button",
+        "id": "single",
+        "label": "单符",
+        "action": "command",
+        "value": "/卢恩占卜 单符",
+        "style": "primary",
+        "row": 0
+      },
+      {
+        "__template_key": "button",
+        "id": "three",
+        "label": "三符",
+        "action": "command",
+        "value": "/卢恩占卜 三符",
+        "style": "primary",
+        "row": 0
+      },
+      {
+        "__template_key": "button",
+        "id": "five",
+        "label": "五符",
+        "action": "command",
+        "value": "/卢恩占卜 五符",
+        "style": "primary",
+        "row": 0
+      },
+      {
+        "__template_key": "button",
+        "id": "nine",
+        "label": "九符",
+        "action": "command",
+        "value": "/卢恩占卜 九符",
+        "style": "primary",
+        "row": 0
+      },
+      {
+        "__template_key": "button",
+        "id": "table",
+        "label": "符文表",
+        "action": "command",
+        "value": "/卢恩占卜 符文表",
+        "style": "default",
+        "row": 1
+      },
+      {
+        "__template_key": "button",
+        "id": "ask",
+        "label": "帮我细解",
+        "action": "input",
+        "value": "帮我详细解读一下这次占卜",
+        "style": "success",
+        "row": 1
+      }
+    ],
+    "templates": {
+      "button": {
+        "name": "按钮",
+        "display_item": "label",
+        "hide_hint_in_list": true,
+        "items": {
+          "id": {
+            "description": "按钮标识",
+            "type": "string",
+            "default": "btn",
+            "hint": "同一份配置里不要重复，仅用于区分按钮。"
+          },
+          "label": {
+            "description": "按钮文字",
+            "type": "string",
+            "default": "按钮",
+            "hint": "显示在按钮上的文字，建议 4-6 个字，最多 20 字。"
+          },
+          "action": {
+            "description": "动作类型",
+            "type": "string",
+            "default": "command",
+            "options": [
+              "command",
+              "input",
+              "link",
+              "callback"
+            ],
+            "hint": "command=点击直接发送指令；input=只填入输入框等用户确认；link=打开网页（仅 https）；callback=由插件处理。"
+          },
+          "value": {
+            "description": "动作内容",
+            "type": "string",
+            "default": "/卢恩占卜 单符",
+            "hint": "command/input 填指令或文字（如 /塔罗牌、/塔罗牌阵 情感）；link 填 https 网址；callback 填要执行的指令。"
+          },
+          "style": {
+            "description": "按钮样式",
+            "type": "string",
+            "default": "primary",
+            "options": [
+              "default",
+              "primary",
+              "success",
+              "danger"
+            ],
+            "hint": "primary 蓝色主按钮，success 绿色，default 灰色，danger 红色。"
+          },
+          "row": {
+            "description": "所在行号",
+            "type": "int",
+            "default": 0,
+            "hint": "从 0 开始。相同行号的按钮排在同一行，最多 5 行。"
+          }
+        }
+      }
+    }
   }
 }

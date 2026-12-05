@@ -80,6 +80,15 @@ DEFAULT_BUTTONS = [
     },
     {
         "__template_key": "button",
+        "id": "nine",
+        "label": "九符",
+        "action": "command",
+        "value": "/卢恩占卜 九符",
+        "style": "primary",
+        "row": 0,
+    },
+    {
+        "__template_key": "button",
         "id": "table",
         "label": "符文表",
         "action": "command",
