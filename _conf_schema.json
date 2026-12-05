@@ -121,7 +121,7 @@
               "success",
               "danger"
             ],
-            "hint": "primary 蓝色主按钮，success 绿色，default 灰色，danger 红色。"
+            "hint": "QQ 实际只有 4 档渲染：primary=蓝底白字，success=蓝色描边，default=灰色描边，danger=白底红字（QQ 没有绿色档）。"
           },
           "row": {
             "description": "所在行号",

@@ -27,8 +27,11 @@ ACTION_LINK = "link"
 ACTION_CALLBACK = "callback"
 ACTION_TYPES = {ACTION_COMMAND, ACTION_INPUT, ACTION_LINK, ACTION_CALLBACK}
 
-# 样式映射到 QQ 的 style 值
-STYLE_MAP = {"default": 0, "primary": 3, "success": 1, "danger": 0}
+# 样式映射到 QQ 原生 style 值。
+# QQ 只有 4 档：0=灰色描边 1=蓝色描边 3=白底红字 4=蓝底白字。
+# 语义对齐按钮插件的做法：primary→蓝底、success→蓝线框、default→灰框、danger→红字。
+STYLE_MAP = {"default": 0, "primary": 4, "success": 1, "danger": 3}
+STYLE_VALUES = {0, 1, 3, 4}
 
 # 权限：QQ 原生支持 0=指定用户 1=管理员 2=所有人 3=指定角色
 PERMISSION_MAP = {
@@ -170,7 +173,9 @@ def build_keyboard(
             if action is None:
                 continue
 
-            style = STYLE_MAP.get(str(item.get("style") or "default"), 0)
+            style = STYLE_MAP.get(str(item.get("style") or "default").strip(), 0)
+            if style not in STYLE_VALUES:  # 兜底，避免传了 QQ 不认的档位导致渲染异常
+                style = 0
             visited = str(item.get("visited_label") or label).strip() or label
 
             # 不加 unsupport_tips，框架也不加，多出来会被 QQ 拒绝
