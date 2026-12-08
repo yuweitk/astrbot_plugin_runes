@@ -231,6 +231,12 @@ async def send_with_buttons(
     Returns:
         True 表示已用原生接口发送，False 表示调用方应回退到 plain_result。
     """
+    try:
+        uid = str(event.get_sender_id() or "")
+        if uid and f"<@{uid}>" not in text:
+            text = f"<@{uid}>\n{text}"
+    except Exception:
+        pass
     if not supports_keyboard(event):
         if log:
             log("[按钮] 当前平台不支持键盘，跳过")
