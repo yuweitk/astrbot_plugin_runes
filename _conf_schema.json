@@ -1,4 +1,4 @@
-{
+﻿{
   "interpretation_depth": {
     "description": "解释深度",
     "type": "string",
@@ -25,7 +25,7 @@
         "id": "single",
         "label": "单符",
         "action": "command",
-        "value": "/卢恩占卜 单符",
+        "value": "卢恩占卜 单符",
         "style": "primary",
         "row": 0
       },
@@ -34,7 +34,7 @@
         "id": "three",
         "label": "三符",
         "action": "command",
-        "value": "/卢恩占卜 三符",
+        "value": "卢恩占卜 三符",
         "style": "primary",
         "row": 0
       },
@@ -43,7 +43,7 @@
         "id": "five",
         "label": "五符",
         "action": "command",
-        "value": "/卢恩占卜 五符",
+        "value": "卢恩占卜 五符",
         "style": "primary",
         "row": 0
       },
@@ -52,7 +52,7 @@
         "id": "nine",
         "label": "九符",
         "action": "command",
-        "value": "/卢恩占卜 九符",
+        "value": "卢恩占卜 九符",
         "style": "primary",
         "row": 0
       },
@@ -61,7 +61,7 @@
         "id": "table",
         "label": "符文表",
         "action": "command",
-        "value": "/卢恩占卜 符文表",
+        "value": "卢恩占卜 符文表",
         "style": "default",
         "row": 1
       },

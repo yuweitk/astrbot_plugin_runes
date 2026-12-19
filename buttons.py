@@ -70,8 +70,62 @@ def group_buttons(raw: Any) -> list[list[dict[str, Any]]]:
     return [grouped[key] for key in sorted(grouped)]
 
 
+def resolve_wake_prefix(context: Any, event: Any = None) -> str:
+    """读取当前会话生效的 AstrBot 唤醒前缀（wake_prefix）。
+
+    按钮里的 command / input 文本原本按 "/" 写死，但 AstrBot 的唤醒前缀
+    可以在配置里改成 "#"、"*" 等，所以发送前要按当前配置动态替换。
+    """
+    conf: Any = None
+    if context is not None:
+        try:
+            umo = getattr(event, "unified_msg_origin", None) if event is not None else None
+            conf = context.get_config(umo=umo) if umo else context.get_config()
+        except Exception:
+            try:
+                conf = context.get_config()
+            except Exception:
+                conf = None
+    prefixes = conf.get("wake_prefix") if isinstance(conf, dict) else None
+    if isinstance(prefixes, str):
+        prefixes = [prefixes]
+    if isinstance(prefixes, (list, tuple)) and prefixes:
+        # 配置了空前缀表示任意消息都可唤醒，此时不需要前缀。
+        if any(p == "" for p in prefixes):
+            return ""
+        for item in prefixes:
+            if item:
+                return str(item)
+    if event is not None:
+        try:
+            consumed = event.get_extra("_consumed_wake_prefix")
+            if isinstance(consumed, str):
+                return consumed
+        except Exception:
+            pass
+    return "/"
+
+
+_PREFIX_CHARS = "/／#＃*＊!！"
+
+
+def normalize_action_value(value: str, wake_prefix: str | None = None) -> str:
+    """按钮只发送纯文本指令，不携带任何唤醒前缀。
+
+    兼容旧配置：去掉 {wake_prefix} 占位符以及开头写死的 /、#、* 等前缀。
+    """
+    if not value:
+        return value
+    if value.startswith("{wake_prefix}"):
+        value = value[len("{wake_prefix}"):]
+    return value.lstrip(_PREFIX_CHARS)
+
+
 def _build_action(
-    item: dict[str, Any], button_id: str, callback_prefix: str
+    item: dict[str, Any],
+    button_id: str,
+    callback_prefix: str,
+    wake_prefix: str | None = None,
 ) -> dict[str, Any] | None:
     """构造 action 对象，字段顺序与 AstrBot 框架保持一致。"""
     # 兼容旧配置：老版本用 command 字段、没有 action 字段
@@ -85,6 +139,9 @@ def _build_action(
     if action not in ACTION_TYPES:
         logger.warning(f"[按钮] 未知动作类型 {action}，回退为 command")
         action = ACTION_COMMAND
+
+    if action in (ACTION_COMMAND, ACTION_INPUT):
+        value = normalize_action_value(value, wake_prefix)
 
     if action == ACTION_LINK:
         if not value.startswith("https://"):
@@ -140,6 +197,7 @@ def build_keyboard(
     *,
     callback_prefix: str = "btn",
     fallback: Any = None,
+    wake_prefix: str | None = None,
 ) -> dict[str, Any]:
     """构建 QQ 原生键盘 payload，结构严格对齐框架 _parse_keyboard。"""
     rows = group_buttons(raw_buttons) or group_buttons(fallback)
@@ -169,7 +227,7 @@ def build_keyboard(
                 suffix += 1
             used_ids.add(button_id)
 
-            action = _build_action(item, button_id, callback_prefix)
+            action = _build_action(item, button_id, callback_prefix, wake_prefix)
             if action is None:
                 continue
 
@@ -222,6 +280,7 @@ async def send_with_buttons(
     fallback: Any = None,
     as_markdown: bool = False,
     log: Any = None,
+    wake_prefix: str | None = None,
 ) -> bool:
     """发送文本并附带内联键盘。
 
@@ -255,7 +314,10 @@ async def send_with_buttons(
         return False
 
     keyboard = build_keyboard(
-        raw_buttons, callback_prefix=callback_prefix, fallback=fallback
+        raw_buttons,
+        callback_prefix=callback_prefix,
+        fallback=fallback,
+        wake_prefix=wake_prefix,
     )
     if log:
         log(f"[按钮] 键盘行数={len(keyboard['content']['rows'])}")
